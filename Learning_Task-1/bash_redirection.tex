@@ -1,0 +1,107 @@
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true
+}
+
+\usepackage{xcolor}
+
+\title{Bash Redirection \& Pipes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Output Redirection}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Operator} & \textbf{Meaning} \\
+\midrule
+\texttt{>}   & Write stdout to file (overwrites) \\
+\texttt{>>}  & Append stdout to file \\
+\texttt{2>}  & Write stderr to file \\
+\texttt{2>>} & Append stderr to file \\
+\texttt{\&>} & Write both stdout and stderr to file \\
+\bottomrule
+\end{tabular}
+
+\begin{lstlisting}[language=bash]
+echo "hello" > file.txt       # creates/overwrites file.txt
+echo "world" >> file.txt      # appends to file.txt
+ls /bad 2> errors.txt         # captures error message
+ls /bad &> all_output.txt     # captures everything
+\end{lstlisting}
+
+\section*{Input Redirection}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Operator} & \textbf{Meaning} \\
+\midrule
+\texttt{<}   & Read file as stdin \\
+\texttt{<<}  & Here-document (inline multi-line string) \\
+\texttt{<<<} & Here-string (single inline string) \\
+\bottomrule
+\end{tabular}
+
+\begin{lstlisting}[language=bash]
+# < feeds a file as input
+sort < names.txt
+
+# << defines inline input until the delimiter word
+cat << EOF
+line one
+line two
+EOF
+
+# <<< feeds a string directly as stdin
+grep "hello" <<< "hello world"
+\end{lstlisting}
+
+\section*{Pipe}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Operator} & \textbf{Meaning} \\
+\midrule
+\texttt{|}  & Send stdout of left command as stdin to right command \\
+\texttt{|\&} & Send stdout \textbf{and} stderr to next command \\
+\bottomrule
+\end{tabular}
+
+\begin{lstlisting}[language=bash]
+ls -la | grep ".txt"          # filter ls output
+cat file.txt | sort | uniq    # chain multiple commands
+ls /bad |& grep "No such"     # pipe errors too
+\end{lstlisting}
+
+\section*{File Descriptor Tricks}
+
+\begin{lstlisting}[language=bash]
+2>&1    # redirect stderr (fd 2) to wherever stdout (fd 1) is going
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash]
+# Common pattern: capture all output in a pipe
+ls /bad 2>&1 | grep "error"
+\end{lstlisting}
+
+\section*{Quick Mental Model}
+
+\begin{itemize}
+    \item \texttt{>} / \texttt{>>} --- output \textbf{to} file
+    \item \texttt{<} / \texttt{<<} / \texttt{<<<} --- input \textbf{from} something
+    \item \texttt{|} --- connect commands together
+    \item The number prefix (\texttt{2>}) is the \textbf{file descriptor}: \texttt{0}=stdin, \texttt{1}=stdout, \texttt{2}=stderr
+\end{itemize}
+
+\end{document}
